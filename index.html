@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>KAS WARGA RT/RW</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#0d6efd">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<link rel="manifest" href="manifest.json">
+
+<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="logo.png">
+</head>
+
+<style>
+body{font-family:Arial;background:#f4f4f4;padding:10px;margin:0}
+h2,h3{text-align:center;margin:6px 0}
+.card{background:#fff;padding:10px;margin-bottom:10px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+input,button{width:100%;padding:8px;margin:4px 0;font-size:14px}
+button{background:#0d6efd;color:#fff;border:none;border-radius:6px;font-weight:bold}
+.btn-edit{background:#198754}
+.btn-hapus{background:#dc3545}
+
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{
+  border:1px solid #ccc;
+  padding:6px;
+  text-align:center;
+  font-size:13px;
+  white-space:nowrap;   /* 🔒 BIAR TIDAK TURUN BARIS */
+}
+th{background:#0d6efd;color:#fff}
+.total{font-weight:bold;background:#eef5ff}
+
+@media print{
+  body{background:#fff}
+  .no-print{display:none}
+  th,td{border:1px solid #000;color:#000}
+  th{background:#fff}
+}
+@media print{.aksi{display:none}}
+/* === FIX TABEL MELEBAR DI HP === */
+/* HANYA tabel rekap panjang yang bisa scroll */
+.card table:not(:has(tr.total)){
+  display:block;
+  width:100%;
+  overflow-x:auto;
+}
+
+.card table::-webkit-scrollbar{
+  height:6px;
+}
+/* KECILKAN TOMBOL DI TABEL */
+table .btn-edit,
+table .btn-hapus{
+  width:auto;
+  padding:4px 8px;
+  font-size:12px;
+  margin:2px;
+  border-radius:4px;
+}
+/* ===== FIX PRINT BIAR RATA ===== */
+@media print {
+
+  @page{
+    size:A4;
+    margin:15mm;
+  }
+
+  body{
+    margin:0;
+  }
+
+  /* kembalikan tabel normal saat print */
+  table{
+    display:table !important;
+    width:100% !important;
+  }
+
+  .card{
+    box-shadow:none;
+    border-radius:0;
+    page-break-inside:avoid;
+  }
+
+  th, td{
+    white-space:normal; /* biar teks rapi di print */
+    font-size:11pt;
+  }
+
+  h2{
+    font-size:16pt;
+  }
+
+  h3{
+    font-size:12pt;
+  }
+}
+#toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#333;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:8px;
+  font-size:14px;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+  z-index:9999;
+}
+#toast.show{opacity:1;bottom:30px}
+#toast.success{background:#198754}
+#toast.error{background:#dc3545}
+#toast.info{background:#0d6efd}
+/* ===== HEADER JUDUL 3D ===== */
+.header-3d{
+  background:linear-gradient(135deg,#0d6efd,#084298);
+  color:#fff;
+  padding:16px 10px;
+  border-radius:14px;
+  margin-bottom:12px;
+  text-align:center;
+  box-shadow:
+    0 6px 0 #06357a,
+    0 10px 20px rgba(0,0,0,.35);
+}
+
+.header-3d h2{
+  margin:0;
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.header-3d h3{
+  margin:4px 0 0;
+  font-size:13px;
+  font-weight:normal;
+  opacity:.9;
+}
+
+/* ===== EFEK 3D GLOBAL ===== */
+button,
+.card,
+input{
+  transition:.15s ease;
+}
+
+/* ===== TOMBOL 3D + MANTUL ===== */
+button{
+  box-shadow:
+    0 4px 0 rgba(0,0,0,.25),
+    0 6px 12px rgba(0,0,0,.25);
+}
+
+button:active{
+  transform:translateY(3px) scale(.97);
+  box-shadow:
+    0 1px 0 rgba(0,0,0,.35);
+}
+
+/* ===== CARD 3D ===== */
+.card{
+  box-shadow:
+    0 6px 0 #d0d0d0,
+    0 10px 20px rgba(0,0,0,.18);
+}
+
+.card:active{
+  transform:translateY(2px);
+}
+
+/* ===== INPUT 3D ===== */
+input{
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.15),
+    0 3px 0 #ccc;
+}
+
+input:focus{
+  outline:none;
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.25),
+    0 3px 0 #0d6efd;
+}
+
+/* ===== TABEL HEADER 3D ===== */
+th{
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);
+}
+/* ===== FREEZE / STICKY JUDUL ===== */
+.header-3d{
+  position:sticky;
+  top:0;
+  z-index:1000;
+
+  /* kasih jarak ke konten bawah */
+  margin-bottom:14px;
+}
+
+/* BIAR SAAT SCROLL TETAP KELIHATAN */
+body{
+  padding-top:4px;
+}
+
+/* NONAKTIFKAN STICKY SAAT PRINT */
+@media print{
+  .header-3d{
+    position:static;
+    box-shadow:none;
+  }
+}
+/* ===== RAPATKAN INPUT BIAR TIDAK MEPET ===== */
+.card input,
+.card button{
+  width:100%;
+  box-sizing:border-box;   /* 🔑 PENTING */
+}
+
+/* beri jarak kiri-kanan di dalam card */
+.card{
+  padding:12px 14px;
+}
+
+/* khusus input & button, kecilkan lebar visual */
+.card input,
+.card button{
+  padding-left:10px;
+  padding-right:10px;
+}
+/* ===== FIX TOMBOL EDIT / HAPUS JANGAN MELEBAR ===== */
+td.aksi,
+th.aksi{
+  width:1%;
+  white-space:nowrap;
+}
+
+/* tombol di tabel jangan full width */
+table button{
+  width:auto !important;
+  min-width:auto;
+  padding:4px 8px;
+  font-size:12px;
+}
+
+/* khusus edit & hapus */
+.btn-edit,
+.btn-hapus{
+  display:inline-block;
+}
+.logo-app{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  margin-bottom:6px;
+  background:#fff;
+  padding:4px;
+  box-shadow:0 4px 10px rgba(0,0,0,.35);
+}
+/* ===== LOADING CEPAT ===== */
+#loading{
+  position:fixed;
+  inset:0;
+  background:#f4f4f4;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:99999;
+  font-weight:bold;
+  color:#0d6efd;
+}
+
+/* spinner ringan */
+.spinner{
+  width:38px;
+  height:38px;
+  border:4px solid #cfe2ff;
+  border-top:4px solid #0d6efd;
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+  margin-bottom:10px;
+}
+
+@keyframes spin{
+  to{ transform:rotate(360deg) }
+}
+
+/* hilang cepat */
+#loading.hide{
+  opacity:0;
+  pointer-events:none;
+  transition:.25s ease;
+}
+
+@media print {
+
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* SEMBUNYIKAN SEMUA MENU */
+  .no-print,
+  #menu-kas,
+  #menu-keluar,
+  button,
+  input {
+    display: none !important;
+  }
+
+  /* HANYA REKAP YANG BOLEH MUNCUL */
+  #menu-rekap {
+    display: block !important;
+  }
+
+  /* JUDUL PASTI HITAM */
+  .header-print h2,
+  .header-print h3 {
+    color: black !important;
+    text-shadow: none !important;
+    background: none !important;
+    text-align: center;
+    margin: 0;
+  }
+
+  /* TABEL */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    border: 1px solid black;
+    padding: 6px;
+    font-size: 11pt;
+  }
+
+  /* KOLOM AKSI JANGAN DIPRINT */
+  .aksi {
+    display: none;
+  }
+}
+/* ===== HEADER FLEX LOGO + JUDUL ===== */
+.header-flex{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.logo-header{
+  width:56px;
+  height:56px;
+  background:#fff;
+  padding:4px;
+  border-radius:50%;
+  box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+
+.judul-header{
+  flex:1;
+  text-align:center;
+}
+
+/* TANGGAL KANAN BAWAH */
+.tgl-cetak{
+  font-size:12px;
+  opacity:.9;
+  text-align:right;
+  min-width:120px;
+}
+
+/* ===== MODE PRINT ===== */
+@media print{
+  .header-flex{
+    background:none !important;
+    box-shadow:none !important;
+    border-radius:0;
+  }
+
+  .logo-header{
+    box-shadow:none;
+  }
+
+  .tgl-cetak{
+    font-size:11pt;
+    color:black !important;
+  }
+}
+@media print {
+  * { transition:none !important; animation:none !important; }
+  .header-3d, .card, button, input { position:static !important; box-shadow:none !important; }
+  .card table { overflow:visible !important; display:table !important; }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* header logo + judul + tanggal */
+  .header-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo-header {
+    width: 56px;
+    height: 56px;
+  }
+
+  .judul-header {
+    flex: 1;
+    text-align: center;
+  }
+
+  .tgl-cetak {
+    text-align: right;
+    min-width: 120px;
+  }
+
+  /* tabel */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    display: table !important;
+  }
+
+  th, td {
+    border: 1px solid black;
+    padding: 6px;
+    font-size: 11pt;
+    vertical-align: middle;
+    text-align: center; /* default rata tengah */
+    white-space: nowrap; /* agar tidak turun baris */
+  }
+
+  /* Nama, Rumah, Keterangan rata kiri */
+  th:nth-child(2), td:nth-child(2),
+  th:nth-child(3), td:nth-child(3),
+  th:nth-child(2), td:nth-child(2) {
+    text-align: left;
+  }
+
+  /* Total / saldo rata kanan */
+  table tr.total td:first-child {
+    text-align: left;
+  }
+  table tr.total td:nth-child(2) {
+    text-align: right;
+  }
+
+  /* Kolom aksi tidak dicetak */
+  .aksi {
+    display: none;
+  }
+}
+/* BARIS AKTIF (TETAP KUNING) */
+table tr.aktif td{
+  background: yellow;
+}
+/* BATASI LEBAR UTAMA DI DESKTOP */
+body {
+  max-width: 960px;      /* lebar maksimal container */
+  margin: 0 auto;        /* center di layar */
+  padding: 10px;
+}
+
+/* CARD juga bisa diberi batas lebar */
+.card {
+  max-width: 900px;      /* agar card tidak terlalu melebar */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* TABEL BISA SCROLL HORIZONTAL jika /* HANYA TABEL REKAP PANJANG YANG SCROLL */
+.card table:not(:has(tr.total)) {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* TABEL TOTAL / REKAP KAS tetap normal */
+.card table:has(tr.total) {
+  display: table;
+  width: 100%;
+  overflow: visible;
+}
+
+/* HILANGKAN SCROLLBAR DI HP */
+@media (max-width: 600px){
+  body { max-width: 100%; padding: 10px; }
+  .card { max-width: 100%; margin: 0; }
+}
+.info-warga{
+  max-width: 900px;          /* SAMA persis dengan card */
+  margin: 8px auto;
+  padding: 12px 14px;       /* 🔑 SAMA DENGAN .card */
+  font-size: 13px;
+  background: #fff3cd;
+  color: #856404;
+  border-left: 4px solid #ffc107;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+</style>
+</head>
+<div id="toast"></div>
+
+<body onload="showMenu('kas')">
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div>Memuat data…</div>
+</div>
+
+<div class="header-3d header-print header-flex">
+  <img src="https://raw.githubusercontent.com/Kasir-Online/logo-Kas-Warga/refs/heads/main/logo.png"
+       class="logo-header">
+
+
+  <div class="judul-header">
+    <h2>KAS WARGA</h2>
+    <h3>Data Rekap Bulanan</h3>
+  </div>
+
+  <div class="tgl-cetak" id="tglCetak"></div>
+</div>
+       <!-- LOGIN ADMIN -->
+<div class="card no-print" id="loginBox">
+  <b>Password Khusus Admin</b>
+  <input id="adminPass" type="password" placeholder="Password Admin">
+  <button onclick="loginAdmin()">Masuk Admin</button>
+</div>
+
+<!-- MENU NAVIGASI -->
+<div class="card no-print" style="display:flex;gap:6px">
+  <button onclick="showMenu('kas')">Input KAS</button>
+  <button onclick="showMenu('keluar')">Pengeluaran</button>
+  <button onclick="showMenu('rekap')">Rekapan</button>
+</div>
+
+<!-- ===== MENU INPUT KAS ===== -->
+<div id="menu-kas" class="menu">
+
+  <!-- 🔹 INFO KHUSUS WARGA -->
+  <div class="info-warga">
+    Hubungi <b>Admin</b> Untuk Perubahan data.
+  </div>
+
+  <div class="card no-print">
+    <p><b>Input Iuran Warga</b></p>
+
+    <label>Tanggal</label>
+    <input id="tglIuran" type="date">
+
+    <label>Nama Warga</label>
+    <input id="nama">
+
+    <label>No Rumah</label>
+    <input id="rumah">
+
+    <label>Iuran Sampah</label>
+    <input id="sampah" type="number">
+
+    <label>Iuran Keamanan</label>
+    <input id="keamanan" type="number">
+
+    <label>Iuran Sosial</label>
+    <input id="sosial" type="number">
+
+    <label>KAS RT</label>
+    <input id="kas" type="number">
+
+    <label>Kematian</label>
+    <input id="kematian" type="number">
+
+    <button onclick="simpanIuran()">Simpan</button>
+  </div>
+
+</div>
+
+<!-- ===== MENU PENGELUARAN ===== -->
+<div id="menu-keluar" class="menu" style="display:none">
+  <div class="info-warga">
+    Hubungi <b>Admin</b> Untuk Perubahan data.
+  </div>
+
+  <div class="card no-print">
+    <b>Input Pengeluaran</b>
+    <input id="tglKeluar" type="date">
+    <label>Keterangan</label>
+    <input id="ketKeluar" placeholder="Keterangan">
+    <label>Jumlah</label>
+    <input id="jumlahKeluar" type="number" placeholder="Jumlah">
+    <button onclick="simpanKeluar()">Simpan</button>
+  </div>
+
+</div>
+<!-- ===== MENU REKAP ===== -->
+<div id="menu-rekap" class="menu" style="display:none">
+
+  <div class="card no-print">
+    <b>Filter Bulan</b>
+    <input type="month" id="filterBulan" onchange="render()">
+  </div>
+
+  <!-- sisanya rekap -->
+
+  <div class="card">
+    <b>Rekap Iuran Warga</b>
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Nama</th>
+          <th>Rumah</th>
+          <th>Sampah</th>
+          <th>Keamanan</th>
+          <th>Sosial</th>
+          <th>KAS RT</th>
+<th>Kematian</th>
+          <th>Total</th>
+          <th class="aksi">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tbIuran"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <b>Pengeluaran Kas</b>
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Keterangan</th>
+          <th>Jumlah</th>
+          <th class="aksi">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tbKeluar"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <b>Rekap Kas</b>
+    <table>
+      <tr class="total"><td>Total Masuk</td><td id="totalMasuk">Rp 0</td></tr>
+      <tr class="total"><td>Total Keluar</td><td id="totalKeluar">Rp 0</td></tr>
+      <tr class="total"><td>Saldo</td><td id="saldo">Rp 0</td></tr>
+    </table>
+  </div>
+
+<div class="no-print">
+  <button onclick="cetakRekap()">Print</button>
+</div>
+  </div>
+
+</div>
+
+<script>
+function showMenu(menu){
+  document.querySelectorAll(".menu").forEach(m => m.style.display="none");
+  document.getElementById("menu-"+menu).style.display="block";
+}
+</script>
+
+</body>
+
+<script>
+  let IS_ADMIN = false;
+const ADMIN_PASSWORD = "salamkompak"; // 🔒 GANTI PASSWORD DI SINI
+function popup(msg,type="info"){
+  const t=document.getElementById("toast");
+  t.innerText=msg;
+  t.className="show "+type;
+  setTimeout(()=>t.className="",2500);
+}
+function loginAdmin(){
+  const pass = document.getElementById("adminPass").value;
+
+  if(pass !== ADMIN_PASSWORD){
+    popup("Password salah","error");
+    return;
+  }
+
+  IS_ADMIN = true;
+  popup("Login admin berhasil","success");
+
+  document.getElementById("loginBox").style.display = "none";
+  applyRole();
+}
+function applyRole(){
+
+  // SEMUA FORM INPUT
+  document.querySelectorAll(
+    "#menu-kas .no-print, #menu-keluar .no-print"
+  ).forEach(el=>{
+    el.style.display = IS_ADMIN ? "block" : "none";
+  });
+
+  // TOMBOL EDIT & HAPUS
+  document.querySelectorAll(".btn-edit,.btn-hapus").forEach(btn=>{
+    btn.style.display = IS_ADMIN ? "inline-block" : "none";
+  });
+
+  // JIKA BUKAN ADMIN → LANGSUNG KE REKAP
+  if(!IS_ADMIN){
+    showMenu("rekap");
+  }
+}
+const GAS_URL = "https://script.google.com/macros/s/AKfycbx5ianpJlvTe-CG39X9sZGSDOCrzkTwoiJxJ8iUzqIpXBdZG_2R3UTc01q4yMKyTEIWJA/exec";
+
+let iuran = [];
+let keluar = [];
+let editIuranIndex = -1;
+let editKeluarIndex = -1;
+
+const rupiah = n => "Rp " + Number(n).toLocaleString("id-ID");
+const today = () => new Date().toISOString().slice(0,10);
+
+function tglIndo(tgl){
+  return new Date(tgl).toLocaleDateString("id-ID",{
+    day:"2-digit", month:"long", year:"numeric"
+  });
+}
+
+tglIuran.value = today();
+tglKeluar.value = today();
+
+/* ================= LOAD DATA DARI SHEET ================= */
+async function loadSheet(){
+  try{
+    const res = await fetch(GAS_URL);
+    const data = await res.json();
+
+    iuran = data.iuran.slice(1).map(r=>({
+  id: r[0],
+  tanggal: r[1],
+  nama: r[2],
+  rumah: r[3],
+  sampah: +r[4],
+  keamanan: +r[5],
+  sosial: +r[6],
+  kas: +r[7] || 0,       // ambil KAS RT
+  kematian: +r[8] || 0   // ambil Kematian
+}));
+
+    keluar = data.keluar.slice(1).map(r=>({
+      id:r[0], tanggal:r[1], ket:r[2], jumlah:+r[3]
+    }));
+
+    render();
+
+    // 🔥 HILANGKAN LOADING SEGERA
+    document.getElementById("loading").classList.add("hide");
+
+  }catch(e){
+    popup("Gagal load data dari Sheet","error");
+    document.getElementById("loading").classList.add("hide");
+  }
+}
+/* ================= RENDER ================= */
+function render(){
+  const bulan = document.getElementById("filterBulan")?.value;
+
+  let masuk = 0, keluarTotal = 0;
+
+  /* ===== IURAN ===== */
+  tbIuran.innerHTML="";
+  iuran
+  .filter(d => !bulan || d.tanggal.startsWith(bulan))
+  .forEach((d,i)=>{
+    const total = d.sampah + d.keamanan + d.sosial + d.kas + d.kematian;
+    masuk += total;
+
+    tbIuran.innerHTML += `
+    <tr>
+      <td>${tglIndo(d.tanggal)}</td>
+      <td>${d.nama}</td>
+      <td>${d.rumah}</td>
+      <td>${rupiah(d.sampah)}</td>
+      <td>${rupiah(d.keamanan)}</td>
+      <td>${rupiah(d.sosial)}</td>
+      <td>${rupiah(d.kas)}</td>
+      <td>${rupiah(d.kematian)}</td>
+      <td>${rupiah(total)}</td>
+      <td class="aksi no-print">
+        <button class="btn-edit" onclick="editIuran(${i})">Edit</button>
+        <button class="btn-hapus" onclick="hapusIuran(${i})">Hapus</button>
+      </td>
+    </tr>`;
+  });
+
+  /* ===== PENGELUARAN ===== */
+  tbKeluar.innerHTML="";
+  keluar
+    .filter(d => !bulan || d.tanggal.startsWith(bulan))
+    .forEach((d,i)=>{
+      keluarTotal += d.jumlah;
+
+      tbKeluar.innerHTML += `
+      <tr>
+        <td>${tglIndo(d.tanggal)}</td>
+        <td>${d.ket}</td>
+        <td>${rupiah(d.jumlah)}</td>
+        <td class="aksi no-print">
+          <button class="btn-edit" onclick="editKeluar(${i})">Edit</button>
+          <button class="btn-hapus" onclick="hapusKeluar(${i})">Hapus</button>
+        </td>
+      </tr>`;
+    });
+
+  /* ===== TOTAL ===== */
+  totalMasuk.innerText = rupiah(masuk);
+  totalKeluar.innerText = rupiah(keluarTotal);
+  saldo.innerText = rupiah(masuk - keluarTotal);
+}
+
+/* ================= IURAN ================= */
+function simpanIuran(){
+
+  // 🔒 KUNCI AKSES ADMIN
+  if(!IS_ADMIN){
+    popup("Akses ditolak, hanya admin","error");
+    return;
+  }
+
+  if(!nama.value || !rumah.value){
+    popup("Nama & rumah wajib","error");
+    return;
+  }
+
+  const s = +sampah.value || 0;
+  const k = +keamanan.value || 0;
+  const so = +sosial.value || 0;
+  const kr = +kas.value || 0;
+  const km = +kematian.value || 0;
+
+  const namaVal = nama.value;
+  const rumahVal = rumah.value;
+  const tglVal = tglIuran.value;
+  const id = editIuranIndex >= 0 ? iuran[editIuranIndex].id : Date.now();
+  const isEdit = editIuranIndex >= 0;
+
+  const data = {
+    tanggal: tglVal,
+    nama: namaVal,
+    rumah: rumahVal,
+    sampah: s,
+    keamanan: k,
+    sosial: so,
+    kas: kr,
+    kematian: km,
+    id: id
+  };
+
+  if(isEdit){
+    iuran[editIuranIndex] = data;
+    popup("Iuran diperbarui","success");
+  } else {
+    iuran.push(data);
+    popup("Iuran disimpan","success");
+  }
+
+  render();
+
+  fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      sheet: "IURAN",
+      action: isEdit ? "update" : "add",
+      id: id,
+      row: [id, tglVal, namaVal, rumahVal, s, k, so, kr, km, s + k + so + kr + km]
+    })
+  }).catch(e => popup("Gagal sinkron ke Sheet","error"));
+
+  // reset form
+  editIuranIndex = -1;
+  nama.value = rumah.value = sampah.value =
+  keamanan.value = sosial.value = kas.value = kematian.value = "";
+  tglIuran.value = today();
+}
+
+function editIuran(i){
+  const d = iuran[i];
+
+  // isi form (boleh untuk semua user)
+  tglIuran.value = new Date(d.tanggal).toISOString().slice(0,10);
+  nama.value = d.nama;
+  rumah.value = d.rumah;
+  sampah.value = d.sampah;
+  keamanan.value = d.keamanan;
+  sosial.value = d.sosial;
+  kas.value = d.kas;
+  kematian.value = d.kematian;
+
+  editIuranIndex = i;
+
+  // 🔒 KUNCI INPUT JIKA BUKAN ADMIN
+  const disabled = !IS_ADMIN;
+  [
+    tglIuran, nama, rumah,
+    sampah, keamanan, sosial,
+    kas, kematian
+  ].forEach(el => el.disabled = disabled);
+
+  popup(
+    IS_ADMIN ? "Mode edit iuran" : "Mode lihat (khusus admin yang bisa ubah)",
+    "info"
+  );
+
+  showMenu('kas');
+  document.getElementById("tglIuran")
+    .scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function hapusIuran(i){
+  if(!IS_ADMIN){
+    popup("Akses ditolak","error");
+    return;
+  }
+
+  if(!confirm("Hapus iuran ini?")) return;
+
+  const id = iuran[i].id;
+  iuran.splice(i,1);
+  render();
+  popup("Iuran dihapus","success");
+
+  fetch(GAS_URL,{
+    method:"POST",
+    body:JSON.stringify({
+      sheet:"IURAN",
+      action:"delete",
+      id:id
+    })
+  }).catch(()=>popup("Gagal sinkron hapus ke Sheet","error"));
+}
+
+/* ================= PENGELUARAN ================= */
+function simpanKeluar(){
+  if(!IS_ADMIN){
+    popup("Akses ditolak","error");
+    return;
+  }
+
+  if(!ketKeluar.value || !jumlahKeluar.value){
+    popup("Lengkapi data","error");
+    return;
+  }
+
+  const ketVal = ketKeluar.value;
+  const jumlahVal = +jumlahKeluar.value;
+  const tglVal = tglKeluar.value;
+  const id = editKeluarIndex >= 0 ? keluar[editKeluarIndex].id : Date.now();
+  const isEdit = editKeluarIndex >= 0;
+
+  const data = {
+    tanggal: tglVal,
+    ket: ketVal,
+    jumlah: jumlahVal,
+    id: id
+  };
+
+  if(isEdit){
+    keluar[editKeluarIndex] = data;
+    popup("Pengeluaran diperbarui","success");
+  } else {
+    keluar.push(data);
+    popup("Pengeluaran disimpan","success");
+  }
+
+  render();
+
+  fetch(GAS_URL,{
+    method:"POST",
+    body:JSON.stringify({
+      sheet:"KELUAR",
+      action: isEdit ? "update" : "add",
+      id:id,
+      row:[id, tglVal, ketVal, jumlahVal]
+    })
+  }).catch(()=>popup("Gagal sinkron ke Sheet","error"));
+
+  editKeluarIndex = -1;
+  ketKeluar.value = jumlahKeluar.value = "";
+  tglKeluar.value = today();
+}
+
+function editKeluar(i){
+  if(!IS_ADMIN){
+    popup("Akses ditolak","error");
+    return;
+  }
+
+  const d = keluar[i];
+
+  // 🔧 FIX FORMAT TANGGAL (AMAN UNTUK INPUT DATE)
+  tglKeluar.value = new Date(d.tanggal).toISOString().slice(0,10);
+
+  ketKeluar.value = d.ket;
+  jumlahKeluar.value = d.jumlah;
+
+  editKeluarIndex = i;
+  popup("Mode edit pengeluaran","info");
+
+  showMenu('keluar');
+  document.getElementById("tglKeluar")
+    .scrollIntoView({ behavior:"smooth", block:"center" });
+}
+function hapusKeluar(i){
+  if(!IS_ADMIN){
+    popup("Akses ditolak","error");
+    return;
+  }
+
+  if(!confirm("Hapus pengeluaran?")) return;
+
+  const id = keluar[i].id;
+  keluar.splice(i,1);
+  render();
+  popup("Pengeluaran dihapus","success");
+
+  fetch(GAS_URL,{
+    method:"POST",
+    body:JSON.stringify({
+      sheet:"KELUAR",
+      action:"delete",
+      id:id
+    })
+  }).catch(e=>popup("Gagal sinkron hapus ke Sheet","error"));
+}
+
+/* ================= INIT ================= */
+loadSheet();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => console.log("Service Worker aktif"))
+    .catch(err => console.log("SW gagal", err));
+}
+function setTanggalCetak(){
+  const now = new Date();
+  const hari = now.toLocaleDateString("id-ID",{weekday:"long"});
+  const tanggal = now.toLocaleDateString("id-ID",{
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+  document.getElementById("tglCetak").innerText =
+    hari + ", " + tanggal;
+}
+setTanggalCetak();
+document.getElementById("filterBulan").value =
+  new Date().toISOString().slice(0,7);
+  function cetakRekap() {
+  window.scrollTo(0,0);  // scroll ke atas
+  document.body.offsetHeight; // paksa reflow/repaint
+  setTimeout(() => window.print(), 10); // delay sangat kecil
+}
+document.addEventListener("click", e=>{
+  const tr = e.target.closest("table tr");
+  if(!tr) return;
+
+  document.querySelectorAll("table tr.aktif")
+    .forEach(r=>r.classList.remove("aktif"));
+
+  tr.classList.add("aktif");
+});
+function applyRole(){
+
+  // SEMUA FORM INPUT CARD (menu kas & keluar)
+  document.querySelectorAll("#menu-kas .no-print, #menu-keluar .no-print").forEach(el=>{
+    el.style.display = IS_ADMIN ? "block" : "none";
+  });
+
+  // TOMBOL EDIT & HAPUS
+  document.querySelectorAll(".btn-edit,.btn-hapus").forEach(btn=>{
+    btn.style.display = IS_ADMIN ? "inline-block" : "none";
+  });
+
+  // ENABLE / DISABLE SEMUA INPUT DI FORM
+  document.querySelectorAll("#menu-kas input, #menu-keluar input").forEach(inp=>{
+    inp.disabled = !IS_ADMIN;
+  });
+
+  // TEKS INFO KHUSUS WARGA
+  document.querySelectorAll(".info-warga").forEach(el=>{
+    el.style.display = IS_ADMIN ? "none" : "block";
+  });
+
+  // JIKA BUKAN ADMIN → LANGSUNG KE REKAP
+  if(!IS_ADMIN){
+    showMenu("rekap");
+  }
+}
+</script>
+</body>
+</html>
